@@ -106,15 +106,11 @@ p {
 }
 .film > video.film-media {
   opacity: 0;
-  transition: opacity 400ms linear;
 }
 .film > video.film-media[data-on] {
   opacity: 1;
 }
-/* the still leaves once the film is running, or it would show through the soft edges */
-.film > img.film-media {
-  transition: opacity 200ms linear 400ms;
-}
+/* the still is the film's first frame, so the swap is a straight cut: a fade would show both at once */
 .film:has(> video[data-on]) > img.film-media {
   opacity: 0;
 }
