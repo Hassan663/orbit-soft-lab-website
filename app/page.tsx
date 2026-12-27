@@ -41,7 +41,7 @@ export default function Home() {
               </Link>
             </Reveal>
           </div>
-          <Film name="hero" alt="A glass planet with apps, dashboards and phones in orbit around it" melt priority sizes="(min-width: 1024px) 64vw, 100vw" className="-mx-5 aspect-[6/5] sm:-mx-8 lg:-ml-24 lg:-mr-28 lg:mt-14 xl:-mr-44" />
+          <Film name="hero" alt="A glass planet with apps, dashboards and phones in orbit around it" melt controlsClass="bottom-5 right-5 lg:right-28 xl:right-40" priority sizes="(min-width: 1024px) 64vw, 100vw" className="-mx-5 aspect-[6/5] sm:-mx-8 lg:-ml-24 lg:-mr-24 lg:mt-14 xl:-mr-36" />
         </div>
       </section>
 
@@ -78,7 +78,7 @@ export default function Home() {
       <section className="py-20 sm:py-28">
         <div className="container-x">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <TextReveal className="title-xl max-w-[720px]">Products people open every day</TextReveal>
+            <TextReveal className="title-xl max-w-[720px]">Apps and platforms with a job to do</TextReveal>
             <Link href="/work" className="btn btn-outline">
               All projects <ArrowRight size={19} />
             </Link>

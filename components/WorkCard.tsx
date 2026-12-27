@@ -9,7 +9,7 @@ export default function WorkCard({ project: p, priority, sizes = "(min-width: 76
     <Link href={`/work/${p.slug}`} className="group/w block">
       <Tilt className="overflow-hidden rounded-[28px] border border-line bg-ink-deep transition-colors duration-300 group-hover/w:border-lime/50">
         <div className="relative aspect-[4/3] overflow-hidden">
-          <Image src={`/media/${p.image}.webp`} alt={`Illustration of a ${p.title.toLowerCase()}`} fill sizes={sizes} priority={priority} className="object-cover transition-transform duration-700 ease-out group-hover/w:scale-[1.05]" />
+          <Image src={`/media/${p.image}.webp`} alt={`${p.title}, illustration`} fill sizes={sizes} priority={priority} className="object-cover transition-transform duration-700 ease-out group-hover/w:scale-[1.05]" />
           <span className="absolute right-5 top-5 flex h-12 w-12 items-center justify-center rounded-full bg-lime text-ink-deep transition-transform duration-300 group-hover/w:rotate-45">
             <ArrowUpRight size={21} />
           </span>

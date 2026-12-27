@@ -27,7 +27,7 @@ export default function FilmHero({ film, alt, title, text, back, children }: Pro
             </Reveal>
           )}
         </div>
-        <Film name={film} alt={alt} melt priority sizes="(min-width: 1024px) 56vw, 100vw" className="-mx-5 aspect-[7/6] sm:-mx-8 lg:-ml-10 lg:-mr-24 xl:-mr-32" />
+        <Film name={film} alt={alt} melt controlsClass="bottom-5 right-5 lg:right-28 xl:right-36" priority sizes="(min-width: 1024px) 56vw, 100vw" className="-mx-5 aspect-[7/6] sm:-mx-8 lg:-ml-10 lg:-mr-24 xl:-mr-32" />
       </div>
     </section>
   );

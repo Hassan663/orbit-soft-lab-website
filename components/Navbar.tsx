@@ -54,7 +54,7 @@ export default function Navbar({ links, services }: Props) {
     <header className="animate-nav-in fixed inset-x-0 top-3 z-50 px-3 sm:top-5 sm:px-6">
       <div
         className={`mx-auto flex h-[68px] max-w-[1320px] items-center justify-between rounded-full border pl-5 pr-3 backdrop-blur-xl transition-colors duration-300 sm:pl-7 ${
-          scrolled || open ? "border-white/15 bg-ink-deep/85" : "border-white/10 bg-ink-deep/45"
+          scrolled || open ? "border-white/15 bg-ink-deep/95" : "border-white/10 bg-ink-deep/45"
         }`}
       >
         <Link href="/" className="group shrink-0" aria-label="Orbit SoftLab, home">

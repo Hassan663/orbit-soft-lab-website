@@ -61,7 +61,7 @@ export default function ProjectPage({ params }: Props) {
           <Reveal immediate delay={0.25} className="mt-12">
             <figure>
               <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] border border-line sm:aspect-[2/1]">
-                <Image src={`/media/${p.image}.webp`} alt={`Illustration of a ${p.title.toLowerCase()}`} fill priority sizes="(min-width: 1320px) 1256px, 100vw" className="object-cover" />
+                <Image src={`/media/${p.image}.webp`} alt={`${p.title}, illustration`} fill priority sizes="(min-width: 1320px) 1256px, 100vw" className="object-cover" />
               </div>
               <figcaption className="mt-4 text-[15px] text-quiet">An illustration of this kind of product, not a picture of the finished screens.</figcaption>
             </figure>

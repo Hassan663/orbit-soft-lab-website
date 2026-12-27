@@ -15,6 +15,8 @@ type Props = {
   priority?: boolean;
   sizes?: string;
   controls?: "corner" | "none";
+  /** moves the pause button, for films that run past the edge of the page */
+  controlsClass?: string;
   /** when false the film is paused, for example the hidden films in the services dial */
   active?: boolean;
   onProgress?: (p: number) => void;
@@ -22,7 +24,7 @@ type Props = {
 
 // Looping subject film. The still shows first; the video is fetched only when it is about to be seen,
 // plays only while visible, and stays off for people who ask for less motion or less data.
-export default function Film({ name, alt, className = "", melt, priority, sizes = "(min-width: 1024px) 50vw, 100vw", controls = "corner", active = true, onProgress }: Props) {
+export default function Film({ name, alt, className = "", melt, priority, sizes = "(min-width: 1024px) 50vw, 100vw", controls = "corner", controlsClass = "bottom-5 right-5", active = true, onProgress }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
@@ -107,7 +109,7 @@ export default function Film({ name, alt, className = "", melt, priority, sizes 
           type="button"
           onClick={toggle}
           aria-label={paused ? "Play the video" : "Pause the video"}
-          className="absolute bottom-5 right-5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-ink-deep/60 text-white transition-colors hover:border-lime hover:text-lime"
+          className={`absolute z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-ink-deep/60 text-white transition-colors hover:border-lime hover:text-lime ${controlsClass}`}
         >
           {paused ? <Play size={17} /> : <Pause size={17} />}
         </button>

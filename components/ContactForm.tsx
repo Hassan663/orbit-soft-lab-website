@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import ArrowRight from "lucide-react/dist/esm/icons/arrow-right";
+import ChevronDown from "lucide-react/dist/esm/icons/chevron-down";
 import CheckIcon from "lucide-react/dist/esm/icons/circle-check";
 import Loader from "lucide-react/dist/esm/icons/loader-circle";
 import { check, type ContactErrors, type ContactFields } from "@/lib/contact";
@@ -95,10 +96,15 @@ export default function ContactForm({ services, budgets }: { services: string[];
         </div>
         <div>
           <label htmlFor="service" className="font-medium">What do you need?</label>
-          <select {...bind("service")} className={`${bind("service").className} h-14`}>
-            <option value="">Choose a service</option>
-            {services.map((s) => <option key={s}>{s}</option>)}
-          </select>
+          <div className="relative">
+            <select {...bind("service")} className={`${bind("service").className} h-14 appearance-none pr-12`}>
+              <option value="">Choose a service</option>
+              {services.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+            <ChevronDown size={20} className="pointer-events-none absolute bottom-[18px] right-4 text-lime" aria-hidden="true" />
+          </div>
           {err("service")}
         </div>
         <fieldset className="sm:col-span-2">

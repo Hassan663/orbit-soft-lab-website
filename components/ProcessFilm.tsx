@@ -18,7 +18,7 @@ export default function ProcessFilm({ steps }: { steps: Step[] }) {
   );
   return (
     <div>
-      <Film name="process" alt="A glowing capsule travels along a track through five gates" melt onProgress={onProgress} sizes="(min-width: 1320px) 1100px, 100vw" className="-mx-5 aspect-[7/5] sm:-mx-8 lg:mx-auto lg:aspect-[2/1] lg:max-w-[1100px]" />
+      <Film name="process" alt="A glowing capsule travels along a track through five gates" melt controlsClass="bottom-5 right-5" onProgress={onProgress} sizes="(min-width: 1320px) 1100px, 100vw" className="film-melt-wide -mx-5 aspect-[7/5] sm:-mx-8 lg:mx-auto lg:aspect-[2/1] lg:max-w-[1100px]" />
       <ol className="mt-2 grid lg:mt-0 lg:grid-cols-5 lg:gap-5">
         {steps.map((s, i) => {
           const on = i <= now;
