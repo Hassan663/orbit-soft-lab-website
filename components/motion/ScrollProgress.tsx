@@ -32,7 +32,7 @@ export default function ScrollProgress() {
     <div
       ref={bar}
       aria-hidden="true"
-      className="fixed inset-x-0 top-0 z-[70] h-[2px] origin-left scale-x-0 bg-lime shadow-lime transition-transform duration-150 ease-out"
+      className="fixed inset-x-0 top-0 z-[70] h-[2px] origin-left scale-x-0 bg-lime transition-transform duration-150 ease-out"
     />
   );
 }

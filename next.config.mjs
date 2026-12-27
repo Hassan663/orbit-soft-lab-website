@@ -1,25 +1,27 @@
-/** @type {import('next').NextConfig} */
-const immutable = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
+// project addresses on the previous site
+const OLD = ["fintech-revolution", "healthcare-innovation", "ecommerce-excellence", "enterprise-saas"];
 
+/** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  compress: true,
   poweredByHeader: false,
-  images: {
-    formats: ["image/avif", "image/webp"],
-    // photos are self-hosted in public/images; this allows direct Unsplash URLs if they are ever used in data/site.ts
-    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
-  },
-  experimental: {
-    optimizePackageImports: ["lucide-react", "framer-motion"],
-  },
+  images: { formats: ["image/avif", "image/webp"] },
   async headers() {
     return [
-      { source: "/_next/static/:path*", headers: immutable },
-      // files in /images are cached for a year: give a replaced image a new file name
-      { source: "/images/:path*", headers: immutable },
-      { source: "/icons.svg", headers: [{ key: "Cache-Control", value: "public, max-age=86400" }] },
+      // a day in the browser, then checked again, so a replaced film shows up without a new file name
+      { source: "/media/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
     ];
+  },
+  async redirects() {
+    return OLD.map((slug) => ({ source: `/work/${slug}`, destination: "/work", permanent: true }));
   },
 };
 export default nextConfig;

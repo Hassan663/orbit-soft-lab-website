@@ -1,115 +1,75 @@
-import type { Metadata } from "next";
-import Check from "lucide-react/dist/esm/icons/check";
-import Clock from "lucide-react/dist/esm/icons/clock";
-import Wrench from "lucide-react/dist/esm/icons/wrench";
-import PageShell from "@/components/PageShell";
-import PageHero from "@/components/PageHero";
-import SectionHeading from "@/components/SectionHeading";
-import { StepCircle } from "@/components/Process";
+import Link from "next/link";
+import ArrowRight from "lucide-react/dist/esm/icons/arrow-right";
 import CTA from "@/components/CTA";
-import { contentIcons } from "@/components/icons";
-import { pageHeroes, processSteps, processWhy } from "@/data/site";
-import Stagger from "@/components/motion/Stagger";
-import StaggerItem from "@/components/motion/StaggerItem";
+import ProcessFilm from "@/components/ProcessFilm";
 import Reveal from "@/components/motion/Reveal";
+import Stagger from "@/components/motion/Stagger";
+import TextReveal from "@/components/motion/TextReveal";
+import { processSteps, workingWithUs } from "@/data/site";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Our Process",
-  description:
-    "Discover, strategize, design, develop, launch: how Orbit Soft Lab takes products from first idea to final launch.",
-  path: "/process",
-  image: "/images/page-process.webp",
-});
+export const metadata = pageMetadata({ title: "Process", description: "Five stages from first call to launch, with what happens and what you receive at each one.", path: "/process" });
 
 export default function ProcessPage() {
   return (
-    <PageShell>
-      <PageHero {...pageHeroes.process} crumbs={[{ label: "Process" }]} />
-
-      {processSteps.map((s, i) => {
-        const reverse = i % 2 === 1;
-        return (
-          <section key={s.n} className={`relative overflow-hidden py-16 sm:py-24 ${reverse ? "bg-ink-deep/60" : ""}`}>
-            {!reverse && <div className="glow -left-40 top-1/2 h-[420px] w-[420px] -translate-y-1/2" />}
-            <div className="container-x relative grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
-              <Reveal className={`flex flex-col items-center text-center lg:items-start lg:text-left ${reverse ? "lg:order-2" : ""}`}>
-                <StepCircle n={s.n} />
-                <p className="eyebrow mt-8">Step {s.n}</p>
-                <h2 className="mt-3 font-heading text-[30px] font-semibold uppercase sm:text-[38px]">{s.title}</h2>
-                <p className="mt-4 max-w-[440px] text-[16px] leading-7 text-body sm:text-[17px]">{s.text}</p>
-              </Reveal>
-
-              <Reveal delay={0.15} className={`card p-7 sm:p-10 ${reverse ? "lg:order-1" : ""}`}>
-                <p className="text-[16px] leading-7 text-white/90 sm:text-[17px]">{s.details}</p>
-
-                <h3 className="mt-8 font-heading text-[15px] font-semibold uppercase tracking-wide">Deliverables</h3>
-                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {s.deliverables.map((d) => (
-                    <li key={d} className="flex items-start gap-3 text-[14px] leading-6 text-body">
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-lime text-ink">
-                        <Check size={13} strokeWidth={3} />
-                      </span>
-                      {d}
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-8 grid gap-6 border-t border-white/10 pt-8 sm:grid-cols-[auto_1fr] sm:gap-10">
-                  <div>
-                    <p className="flex items-center gap-2 text-[12px] uppercase tracking-wide text-lime">
-                      <Clock size={15} /> Duration
-                    </p>
-                    <p className="mt-2 font-heading text-[18px] font-semibold">{s.duration}</p>
-                  </div>
-                  <div>
-                    <p className="flex items-center gap-2 text-[12px] uppercase tracking-wide text-lime">
-                      <Wrench size={15} /> Tools
-                    </p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {s.tools.map((t) => (
-                        <span key={t} className="rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-[12px] text-white/80">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </Reveal>
-            </div>
-          </section>
-        );
-      })}
-
-      <section className="relative overflow-hidden py-24 sm:py-32">
-        <div className="glow left-1/2 top-0 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2" />
-        <div className="container-x relative">
-          <SectionHeading
-            eyebrow="Why It Works"
-            title={
-              <>
-                Predictable process. Better <span className="text-lime">products.</span>
-              </>
-            }
-          />
-          <Stagger className="mt-16 grid gap-8 md:grid-cols-3">
-            {processWhy.map((w) => {
-              const Icon = contentIcons[w.icon as keyof typeof contentIcons];
-              return (
-                <StaggerItem key={w.title} className="card group flex flex-col items-center px-8 py-10 text-center transition duration-300 hover:-translate-y-1.5 hover:border-lime/60 hover:shadow-lime">
-                  <span className="flip-icon flex h-16 w-16 items-center justify-center rounded-2xl bg-lime text-ink">
-                    <Icon size={32} />
-                  </span>
-                  <h3 className="mt-8 font-heading text-[20px] font-semibold">{w.title}</h3>
-                  <p className="mt-3 text-[14px] leading-6 text-body">{w.text}</p>
-                </StaggerItem>
-              );
-            })}
-          </Stagger>
+    <>
+      <section className="pt-[136px] sm:pt-[160px]">
+        <div className="container-x">
+          <TextReveal as="h1" immediate className="title-xl max-w-[820px]">
+            You always know what comes next
+          </TextReveal>
+          <Reveal immediate delay={0.2}>
+            <p className="lead mt-6 max-w-[580px]">Every project passes the same five gates. Nothing moves to the next one until you have seen it and agreed.</p>
+          </Reveal>
+          <div className="mt-4">
+            <ProcessFilm steps={processSteps.map(({ title, at, text }) => ({ title, at, text }))} />
+          </div>
         </div>
       </section>
 
-      <CTA />
-    </PageShell>
+      <section className="py-20 sm:py-32">
+        <div className="container-x">
+          <TextReveal className="title-lg max-w-[620px]">What happens at each gate</TextReveal>
+          <ol className="mt-12">
+            {processSteps.map((s, i) => (
+              <Reveal as="li" key={s.title} className="grid gap-5 border-t border-line py-10 last:border-b lg:grid-cols-[1fr_1.2fr_0.9fr] lg:gap-14 lg:py-14">
+                <h3 className="flex items-baseline gap-5 font-heading text-[clamp(1.5rem,2.4vw,2.1rem)] font-semibold tracking-[-0.03em]">
+                  <span className="text-lime">{i + 1}</span> {s.title}
+                </h3>
+                <p className="text-[17px] leading-8 text-body">{s.details}</p>
+                <div>
+                  <h4 className="font-medium text-lime">You get</h4>
+                  <ul className="mt-2 grid gap-1.5 leading-7">
+                    {s.outputs.map((o) => (
+                      <li key={o}>{o}</li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="pb-20 sm:pb-28">
+        <div className="container-x grid gap-10 lg:grid-cols-[1fr_1.45fr] lg:gap-20">
+          <div>
+            <TextReveal className="title-lg">What it is like to work with us</TextReveal>
+            <Link href="/about" className="link-arrow mt-6 min-h-[44px]">
+              About Orbit SoftLab <ArrowRight size={18} />
+            </Link>
+          </div>
+          <Stagger as="dl" className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
+            {workingWithUs.map((w) => (
+              <div key={w.title}>
+                <dt className="title-sm">{w.title}</dt>
+                <dd className="mt-2 leading-7 text-body">{w.text}</dd>
+              </div>
+            ))}
+          </Stagger>
+        </div>
+      </section>
+      <CTA title="Ready for the first gate?" text="It starts with a conversation. Tell us what you are trying to change and we will take it from there." />
+    </>
   );
 }

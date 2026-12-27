@@ -1,18 +1,9 @@
-import type { Metadata } from "next";
-import LegalLayout from "@/components/LegalLayout";
-import { legalPages } from "@/data/site";
+import LegalPage from "@/components/LegalPage";
+import { legalPages } from "@/data/legal";
 import { pageMetadata } from "@/lib/seo";
 
-const page = legalPages.privacy;
+export const metadata = pageMetadata({ title: "Privacy Policy", description: legalPages.privacy.description, path: "/privacy-policy" });
 
-export const metadata: Metadata = pageMetadata({
-  title: "Privacy Policy",
-  description:
-    page.description,
-  path: "/privacy-policy",
-  image: page.image,
-});
-
-export default function PrivacyPolicyPage() {
-  return <LegalLayout page={page} crumb="Privacy Policy" />;
+export default function Page() {
+  return <LegalPage data={legalPages.privacy} />;
 }

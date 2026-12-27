@@ -1,18 +1,9 @@
-import type { Metadata } from "next";
-import LegalLayout from "@/components/LegalLayout";
-import { legalPages } from "@/data/site";
+import LegalPage from "@/components/LegalPage";
+import { legalPages } from "@/data/legal";
 import { pageMetadata } from "@/lib/seo";
 
-const page = legalPages.cookies;
+export const metadata = pageMetadata({ title: "Cookie Policy", description: legalPages.cookies.description, path: "/cookie-policy" });
 
-export const metadata: Metadata = pageMetadata({
-  title: "Cookie Policy",
-  description:
-    page.description,
-  path: "/cookie-policy",
-  image: page.image,
-});
-
-export default function CookiePolicyPage() {
-  return <LegalLayout page={page} crumb="Cookie Policy" />;
+export default function Page() {
+  return <LegalPage data={legalPages.cookies} />;
 }

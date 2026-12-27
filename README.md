@@ -1,46 +1,24 @@
-# Orbit Soft Lab - Website (Next.js Frontend)
+# Orbit SoftLab website
 
-Frontend built from the Figma design "Orbit soft lab" (home page). Backend (Node/Express + MongoDB) can be added later; the frontend is ready for API integration.
+Next.js 14 (App Router), TypeScript and Tailwind CSS 3.
 
-## Stack
-- Next.js 14 (App Router) + TypeScript
-- Tailwind CSS 3
-- lucide-react icons
-- Fonts: Poppins (headings) + Inter (body) via Google Fonts
-
-## Run
 ```bash
 npm install
-npm run dev
-```
-Open http://localhost:3000
-
-Production: `npm run build && npm start`
-
-## Structure
-```
-app/            layout.tsx, page.tsx, globals.css
-components/     Navbar, Hero, About, Services, Projects, Process, Testimonials,
-                TechStack, Team, WhyUs, FAQ, CTA, Footer, SectionHeading, Logo
-data/site.ts    all page content (edit text, links, tags here)
-lib/api.ts      placeholder for backend API URL
-public/images/  placeholder images (replace with Figma exports, same file names)
+npm run dev     # http://localhost:3000
+npm run build
 ```
 
-## Images
-Figma assets could not be downloaded automatically, so `public/images/` holds dark placeholder images with the exact file names the components use:
-- hero.jpg, cta.jpg
-- about-1.jpg, about-2.jpg, about-3.jpg
-- service-1.jpg ... service-6.jpg
-- project-1.jpg ... project-4.jpg
+## Where things are
 
-Export the real images from Figma and overwrite these files. No code change needed.
+- `data/site.ts` holds the text: services, work, process, FAQ, team, contact details, open roles.
+- `data/posts.ts` holds the articles, `data/legal.ts` the legal pages.
+- `components/Logo.tsx` is the real logo, exported from the company Figma file. Do not redraw it.
+- `public/media/` holds the films. Each has a still (`.webp`), two desktop videos (`.mp4`, `.av1.mp4`) and a smaller one for phones (`-m.mp4`).
 
-## Design tokens (tailwind.config.ts)
-- Background: `#131514` (ink), `#0B0B0B` (ink-deep), cards `#161816`
-- Accent: `#B2EC36` (lime), `#72CD32` (lime-dark)
-- Body text: `rgba(254,254,254,0.7)`
+## Before going live
 
-## Adding the backend later
-- Put API calls in `lib/` and read `process.env.NEXT_PUBLIC_API_URL` (see `.env.example`)
-- Contact form / project data can replace the static arrays in `data/site.ts`
+- Team, phone, email, offices and roles are empty in `data/site.ts`. Previews show marked placeholders; the live site hides them until they are filled in.
+- The contact form needs `RESEND_API_KEY`, `CONTACT_TO` and `CONTACT_FROM` in Vercel. Until then it tells visitors that the message was not sent.
+- `WORK_LABEL` in `data/site.ts` switches the projects between "Built by PERI Studios" and "Concept project".
+
+Pushing to `main` deploys to orbitsoftlab.com. Other branches get a preview.

@@ -1,208 +1,132 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import CheckCircle2 from "lucide-react/dist/esm/icons/check-circle-2";
-import Loader2 from "lucide-react/dist/esm/icons/loader-2";
-import Send from "lucide-react/dist/esm/icons/send";
-import XCircle from "lucide-react/dist/esm/icons/x-circle";
-import { budgetRanges, services } from "@/data/site";
+import { useRef, useState } from "react";
+import ArrowRight from "lucide-react/dist/esm/icons/arrow-right";
+import CheckIcon from "lucide-react/dist/esm/icons/circle-check";
+import Loader from "lucide-react/dist/esm/icons/loader-circle";
+import { check, type ContactErrors, type ContactFields } from "@/lib/contact";
 
-type Fields = { name: string; email: string; company: string; service: string; budget: string; message: string };
-type Errors = Partial<Record<keyof Fields, string>>;
+const empty: ContactFields = { name: "", email: "", company: "", service: "", budget: "", message: "", website: "" };
+const input = "mt-2 w-full rounded-[16px] border bg-ink px-4 text-[17px] text-white outline-none transition-colors placeholder:text-white/40 focus:border-lime focus-visible:outline-none";
 
-const empty: Fields = { name: "", email: "", company: "", service: "", budget: "", message: "" };
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export default function ContactForm({ services, budgets }: { services: string[]; budgets: string[] }) {
+  const [f, setF] = useState(empty);
+  const [errors, setErrors] = useState<ContactErrors>({});
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [note, setNote] = useState("");
+  const form = useRef<HTMLFormElement>(null);
 
-function validate(f: Fields): Errors {
-  const e: Errors = {};
-  if (f.name.trim().length < 2) e.name = "Please enter your name.";
-  if (!EMAIL_RE.test(f.email.trim())) e.email = "Please enter a valid email address.";
-  if (!f.service) e.service = "Please choose a service.";
-  if (!f.budget) e.budget = "Please choose a budget range.";
-  if (f.message.trim().length < 10) e.message = "Tell us a little more (at least 10 characters).";
-  return e;
-}
-
-
-// placeholder text stays hidden until focus so the floating label can sit in its place
-const inputCls =
-  "peer w-full rounded-[12px] border bg-ink px-4 pb-2 pt-6 text-[15px] text-white outline-none transition-[border-color,box-shadow] duration-300 placeholder:text-transparent focus:border-lime focus:shadow-[0_0_0_3px_rgba(178,236,54,0.18),0_0_24px_rgba(178,236,54,0.18)] focus:placeholder:text-white/35";
-
-function Field({
-  id,
-  label,
-  floated,
-  multiline,
-  children,
-}: {
-  id: string;
-  label: string;
-  floated?: boolean;
-  multiline?: boolean;
-  children: React.ReactNode;
-}) {
-  const resting = multiline
-    ? "peer-placeholder-shown:top-5 peer-placeholder-shown:text-[15px] peer-placeholder-shown:text-white/50"
-    : "peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:text-[15px] peer-placeholder-shown:text-white/50";
-  return (
-    <div className="relative">
-      {children}
-      <label
-        htmlFor={id}
-        className={`pointer-events-none absolute left-4 top-2 text-[11px] font-medium text-lime transition-all duration-200 ${
-          floated ? "" : `${resting} peer-focus:top-2 peer-focus:translate-y-0 peer-focus:text-[11px] peer-focus:text-lime`
-        }`}
-      >
-        {label}
-      </label>
-    </div>
-  );
-}
-
-export default function ContactForm() {
-  const [fields, setFields] = useState<Fields>(empty);
-  const [errors, setErrors] = useState<Errors>({});
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [serverMsg, setServerMsg] = useState("");
-  const [justSent, setJustSent] = useState(false);
-
-  // show the check mark briefly, then return the button to its idle label
-  useEffect(() => {
-    if (!justSent) return;
-    const t = setTimeout(() => setJustSent(false), 2500);
-    return () => clearTimeout(t);
-  }, [justSent]);
-
-  const set = (k: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    setFields((f) => ({ ...f, [k]: e.target.value }));
-    if (errors[k]) setErrors((er) => ({ ...er, [k]: undefined }));
+  const bind = (k: keyof ContactFields) => ({
+    id: k,
+    name: k,
+    value: f[k],
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+      setF((o) => ({ ...o, [k]: e.target.value }));
+      if (errors[k]) setErrors((o) => ({ ...o, [k]: undefined }));
+    },
+    "aria-invalid": errors[k] ? true : undefined,
+    "aria-describedby": errors[k] ? `${k}-error` : undefined,
+    className: `${input} ${errors[k] ? "border-[#FF8A7A]" : "border-white/15 hover:border-white/30"}`,
+  });
+  const err = (k: keyof ContactFields) =>
+    errors[k] && (
+      <p id={`${k}-error`} className="mt-2 text-[15px] text-[#FF9C8E]">
+        {errors[k]}
+      </p>
+    );
+  const showErrors = (e: ContactErrors) => {
+    setErrors(e);
+    const first = Object.keys(e)[0];
+    if (first) form.current?.querySelector<HTMLElement>(`#${first}`)?.focus();
   };
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const errs = validate(fields);
-    setErrors(errs);
-    if (Object.keys(errs).length) return;
-
-    setStatus("loading");
+    if (state === "sending") return;
+    const found = check(f);
+    setNote("");
+    if (Object.keys(found).length) return showErrors(found);
+    setState("sending");
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(fields),
-      });
-      const data: { success: boolean; message?: string; errors?: Errors } = await res.json();
-      if (!res.ok || !data.success) {
-        if (data.errors) setErrors(data.errors);
-        setServerMsg(data.message ?? "Something went wrong. Please try again.");
-        setStatus("error");
+      const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(f) });
+      const data: { success?: boolean; message?: string; errors?: ContactErrors } = await res.json();
+      if (res.ok && data.success) {
+        setState("sent");
         return;
       }
-      setServerMsg(data.message ?? "Thanks! We will be in touch within one business day.");
-      setStatus("success");
-      setJustSent(true);
-      setFields(empty);
+      if (data.errors) showErrors(data.errors);
+      setNote(data.message ?? "Your message was not sent. Please try again.");
+      setState("failed");
     } catch {
-      setServerMsg("Network error. Please check your connection and try again.");
-      setStatus("error");
+      setNote("Your message was not sent. Check your connection and try again.");
+      setState("failed");
     }
   }
 
-  const border = (k: keyof Fields) => (errors[k] ? "border-red-400/70" : "border-white/10");
-  const err = (k: keyof Fields) =>
-    errors[k] ? (
-      <p id={`${k}-error`} className="mt-1.5 text-[12px] text-red-400">
-        {errors[k]}
-      </p>
-    ) : null;
-  const aria = (k: keyof Fields) => ({ "aria-invalid": !!errors[k], "aria-describedby": errors[k] ? `${k}-error` : undefined });
+  if (state === "sent")
+    return (
+      <div className="rounded-[32px] border border-lime/40 bg-ink-card p-8 sm:p-12" role="status">
+        <CheckIcon size={44} className="text-lime" strokeWidth={1.6} />
+        <h2 className="title-lg mt-6">Your message is on its way</h2>
+        <p className="lead mt-4">Thank you, {f.name.trim().split(" ")[0]}. We will reply to {f.email.trim()}.</p>
+        <button type="button" className="btn btn-outline mt-8" onClick={() => (setF(empty), setState("idle"))}>
+          Send another message
+        </button>
+      </div>
+    );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="card rounded-[24px] p-6 sm:p-10">
-      <h2 className="font-heading text-[24px] font-semibold uppercase">
-        Tell us about your <span className="text-lime">project</span>
-      </h2>
-      <p className="mt-2 text-[14px] text-body">Fields marked * are required.</p>
-
-      <div className="mt-8 grid gap-5 sm:grid-cols-2">
+    <form ref={form} onSubmit={submit} noValidate className="rounded-[32px] border border-line bg-ink-card p-6 sm:p-10">
+      <h2 className="font-heading text-[26px] font-semibold tracking-[-0.03em]">Tell us about your project</h2>
+      <div className="mt-7 grid gap-6 sm:grid-cols-2">
         <div>
-          <Field id="name" label="Name *">
-            <input id="name" value={fields.name} onChange={set("name")} placeholder="Your full name" autoComplete="name" className={`${inputCls} ${border("name")}`} {...aria("name")} />
-          </Field>
+          <label htmlFor="name" className="font-medium">Your name</label>
+          <input {...bind("name")} autoComplete="name" className={`${bind("name").className} h-14`} />
           {err("name")}
         </div>
         <div>
-          <Field id="email" label="Email *">
-            <input id="email" type="email" value={fields.email} onChange={set("email")} placeholder="you@company.com" autoComplete="email" className={`${inputCls} ${border("email")}`} {...aria("email")} />
-          </Field>
+          <label htmlFor="email" className="font-medium">Email</label>
+          <input {...bind("email")} type="email" inputMode="email" autoComplete="email" className={`${bind("email").className} h-14`} />
           {err("email")}
         </div>
-        <div className="sm:col-span-2">
-          <Field id="company" label="Company">
-            <input id="company" value={fields.company} onChange={set("company")} placeholder="Company name (optional)" autoComplete="organization" className={`${inputCls} ${border("company")}`} />
-          </Field>
+        <div>
+          <label htmlFor="company" className="font-medium">Company <span className="font-normal text-quiet">(optional)</span></label>
+          <input {...bind("company")} autoComplete="organization" className={`${bind("company").className} h-14`} />
         </div>
         <div>
-          <Field id="service" label="Service *" floated>
-            <select id="service" value={fields.service} onChange={set("service")} className={`${inputCls} ${border("service")}`} {...aria("service")}>
-              <option value="">Select a service</option>
-              {services.map((s) => (
-                <option key={s.slug} value={s.title}>{s.title}</option>
-              ))}
-              <option value="Other">Other</option>
-            </select>
-          </Field>
+          <label htmlFor="service" className="font-medium">What do you need?</label>
+          <select {...bind("service")} className={`${bind("service").className} h-14`}>
+            <option value="">Choose a service</option>
+            {services.map((s) => <option key={s}>{s}</option>)}
+          </select>
           {err("service")}
         </div>
-        <div>
-          <Field id="budget" label="Budget *" floated>
-            <select id="budget" value={fields.budget} onChange={set("budget")} className={`${inputCls} ${border("budget")}`} {...aria("budget")}>
-              <option value="">Select a range</option>
-              {budgetRanges.map((b) => (
-                <option key={b} value={b}>{b}</option>
-              ))}
-            </select>
-          </Field>
-          {err("budget")}
-        </div>
+        <fieldset className="sm:col-span-2">
+          <legend className="font-medium">Budget <span className="font-normal text-quiet">(optional)</span></legend>
+          <div className="mt-3 flex flex-wrap gap-2.5">
+            {budgets.map((b) => (
+              <label key={b} className="cursor-pointer">
+                <input type="radio" name="budget" value={b} checked={f.budget === b} onChange={() => setF((o) => ({ ...o, budget: b }))} className="peer sr-only" />
+                <span className="flex h-11 items-center rounded-full border border-white/20 px-4 text-[15px] transition-colors hover:border-lime peer-checked:border-lime peer-checked:bg-lime peer-checked:font-medium peer-checked:text-ink-deep peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-lime">{b}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <div className="sm:col-span-2">
-          <Field id="message" label="Message *" multiline>
-            <textarea id="message" rows={6} value={fields.message} onChange={set("message")} placeholder="Goals, timeline, links, anything that helps us understand the project" className={`${inputCls} ${border("message")} resize-y !pt-7`} {...aria("message")} />
-          </Field>
+          <label htmlFor="message" className="font-medium">Your project</label>
+          <textarea {...bind("message")} rows={5} placeholder="What should it do, and who is it for?" className={`${bind("message").className} resize-y py-4 leading-7`} />
           {err("message")}
         </div>
+        {/* left empty by people, filled in by bots */}
+        <div className="absolute -left-[9999px]" aria-hidden="true">
+          <label htmlFor="website">Website</label>
+          <input id="website" name="website" tabIndex={-1} autoComplete="off" value={f.website} onChange={(e) => setF((o) => ({ ...o, website: e.target.value }))} />
+        </div>
       </div>
-
-      <button type="submit" disabled={status === "loading"} className="btn-primary mt-8 w-full min-w-[200px] disabled:cursor-not-allowed disabled:opacity-80 sm:w-auto">
-        {/* three stacked labels cross-fade with CSS; only the active one is visible */}
-        <span className="grid place-items-center [&>*]:[grid-area:1/1]">
-          <span className={`btn-state ${status !== "loading" && !justSent ? "is-active" : ""}`}>
-            Send Message <Send size={18} />
-          </span>
-          <span className={`btn-state ${status === "loading" ? "is-active" : ""}`} aria-hidden={status !== "loading"}>
-            Sending <Loader2 size={20} className="animate-spin" />
-          </span>
-          <span className={`btn-state ${justSent ? "is-active" : ""}`} aria-hidden={!justSent}>
-            Sent
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path className={justSent ? "check-draw" : undefined} d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
-        </span>
+      <button type="submit" disabled={state === "sending"} className="btn btn-primary mt-8 w-full disabled:opacity-70 sm:w-auto">
+        {state === "sending" ? <>Sending <Loader size={19} className="animate-spin" /></> : <>Send message <ArrowRight size={19} /></>}
       </button>
-
-      <div aria-live="polite">
-        {status === "success" && (
-          <p className="animate-fade-up mt-6 flex items-start gap-3 rounded-[12px] border border-lime/40 bg-lime/10 p-4 text-[14px] text-white">
-            <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-lime" /> {serverMsg}
-          </p>
-        )}
-        {status === "error" && (
-          <p className="animate-fade-up mt-6 flex items-start gap-3 rounded-[12px] border border-red-400/40 bg-red-400/10 p-4 text-[14px] text-white">
-            <XCircle size={20} className="mt-0.5 shrink-0 text-red-400" /> {serverMsg}
-          </p>
-        )}
-      </div>
+      <p role="alert" className={note ? "mt-5 text-[16px] leading-7 text-[#FF9C8E]" : ""}>{note}</p>
     </form>
   );
 }

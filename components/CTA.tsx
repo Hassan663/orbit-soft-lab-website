@@ -1,43 +1,40 @@
-import Image from "next/image";
 import Link from "next/link";
 import ArrowRight from "lucide-react/dist/esm/icons/arrow-right";
-import Magnetic from "./motion/Magnetic";
-import Parallax from "./motion/Parallax";
 import Reveal from "./motion/Reveal";
 import TextReveal from "./motion/TextReveal";
-import { blurProps } from "@/lib/blur";
+import Magnetic from "./motion/Magnetic";
+import { LogoMark } from "./Logo";
 
-export default function CTA() {
+type Props = { title?: string; text?: string; button?: string };
+
+export default function CTA({
+  title = "Tell us what you want to build",
+  text = "Write a few lines about the idea or the problem. We will reply with honest questions and a sensible first step.",
+  button = "Start your project",
+}: Props) {
   return (
-    <section id="contact" className="cv-auto relative overflow-hidden bg-ink-deep py-28 [contain-intrinsic-size:auto_560px]">
-      <Parallax offset={60}>
-        <Image src="/images/cta.webp" alt="" fill sizes="100vw" className="object-cover opacity-80" {...blurProps("/images/cta.webp")} />
-      </Parallax>
-      <div className="absolute inset-0 bg-gradient-to-r from-ink-deep via-ink-deep/80 to-transparent" />
-
-      <div className="container-x relative">
-        <div className="max-w-[929px]">
-          <Reveal>
-            <p className="eyebrow">Let&apos;s build something great</p>
-          </Reveal>
-          <TextReveal as="h2" delay={0.1} className="mt-5 font-heading text-[30px] font-semibold uppercase leading-tight sm:text-[36px]">
-            Your vision. Your code
-          </TextReveal>
-          <Reveal delay={0.2}>
-            <p className="mt-8 text-[18px] leading-7 text-white sm:text-[20px]">
-              From concept to launch, we build scalable solutions designed to move your business forward.
-            </p>
-            <p className="mt-4 text-[16px] leading-6 text-body sm:text-[18px] sm:leading-7">
-              We turn ambitious ideas into modern digital products through thoughtful design and powerful technology.
-            </p>
-          </Reveal>
-          <Reveal delay={0.3} className="mt-12">
-            <Magnetic>
-              <Link href="/contact" className="btn-primary">
-                Start Your Project <ArrowRight size={22} />
-              </Link>
-            </Magnetic>
-          </Reveal>
+    <section className="pb-4 pt-10 sm:pt-16">
+      <div className="mx-auto max-w-[1384px] px-3 sm:px-6">
+        <div className="relative overflow-hidden rounded-[32px] bg-lime px-6 py-16 text-ink-deep sm:rounded-[44px] sm:px-14 sm:py-24">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-1/2 hidden h-[620px] w-[620px] -translate-y-1/2 md:block">
+            <svg viewBox="0 0 100 100" className="animate-orbit absolute inset-0 h-full w-full">
+              <circle cx="50" cy="50" r="46" fill="none" stroke="#0B0B0B" strokeOpacity=".22" strokeWidth=".3" />
+              <circle cx="96" cy="50" r="2" fill="#0B0B0B" />
+              <circle cx="20" cy="85" r="1.1" fill="#0B0B0B" />
+            </svg>
+            <LogoMark id="cta" flat="#0B0B0B" className="absolute inset-[23%] h-[54%] w-[54%]" />
+          </div>
+          <div className="relative max-w-[640px]">
+            <TextReveal className="title-xl">{title}</TextReveal>
+            <Reveal delay={0.12}>
+              <p className="mt-6 max-w-[520px] text-[18px] font-medium leading-[1.6]">{text}</p>
+              <Magnetic className="mt-9">
+                <Link href="/contact" className="btn btn-dark">
+                  {button} <ArrowRight size={19} />
+                </Link>
+              </Magnetic>
+            </Reveal>
+          </div>
         </div>
       </div>
     </section>

@@ -3,13 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "blur": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/blur.ts",
-    "prebuild": "npm run blur || echo \"blur: skipped, using committed data/blur.json\"",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "images:optimize": "node scripts/optimize-images.mjs"
+    "lint": "next lint"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

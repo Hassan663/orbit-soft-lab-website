@@ -1,31 +1,30 @@
-import type { Metadata } from "next";
-import PageShell from "@/components/PageShell";
-import PageHero from "@/components/PageHero";
-import WorkGrid from "@/components/WorkGrid";
-import ProjectCard from "@/components/ProjectCard";
 import CTA from "@/components/CTA";
-import { pageHeroes, projects } from "@/data/site";
+import FilmHero from "@/components/FilmHero";
+import WorkGrid from "@/components/WorkGrid";
+import { WORK_LABEL } from "@/data/site";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Our Work",
-  description:
-    "Case studies from Orbit Soft Lab: web apps, mobile apps, e-commerce and AI powered SaaS products.",
+export const metadata = pageMetadata({
+  title: "Work",
+  description: "Mobile apps, web platforms, AI tools and connected products, shown by type with what was built for each one.",
   path: "/work",
-  image: "/images/page-work.webp",
 });
 
 export default function WorkPage() {
   return (
-    <PageShell>
-      <PageHero {...pageHeroes.work} crumbs={[{ label: "Work" }]} />
-      <section className="relative overflow-hidden py-24 sm:py-32">
-        <div className="glow left-1/2 top-1/2 h-[376px] w-[376px] -translate-x-1/2 -translate-y-1/2" />
-        <div className="container-x relative">
-          <WorkGrid items={projects.map((p) => ({ slug: p.slug, filter: p.filter, card: <ProjectCard project={p} /> }))} />
+    <>
+      <FilmHero
+        film="work"
+        alt="Phones, a dashboard and a website turn on a lit platform"
+        title="Apps and platforms, up close"
+        text={WORK_LABEL === "peri" ? "Eight products built by PERI Studios, shown by type. Each page covers the problem and what was made." : "Eight concept projects that show how we think. Each page covers the problem and what we would make."}
+      />
+      <section className="py-14 sm:py-20">
+        <div className="container-x">
+          <WorkGrid />
         </div>
       </section>
-      <CTA />
-    </PageShell>
+      <CTA title="Have something similar in mind?" />
+    </>
   );
 }

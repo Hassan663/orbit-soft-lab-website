@@ -1,158 +1,115 @@
 import Image from "next/image";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import ArrowRight from "lucide-react/dist/esm/icons/arrow-right";
-import PageShell from "@/components/PageShell";
-import PageHero from "@/components/PageHero";
+import ArrowLeft from "lucide-react/dist/esm/icons/arrow-left";
 import CTA from "@/components/CTA";
-import { projects } from "@/data/site";
-import Stagger from "@/components/motion/Stagger";
-import StaggerItem from "@/components/motion/StaggerItem";
-import Counter from "@/components/motion/Counter";
+import WorkCard from "@/components/WorkCard";
 import Reveal from "@/components/motion/Reveal";
-import { blurProps } from "@/lib/blur";
+import Stagger from "@/components/motion/Stagger";
+import TextReveal from "@/components/motion/TextReveal";
+import { WORK_LABEL, projects, services, workCredit } from "@/data/site";
 import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: { slug: string } };
-
 export const dynamicParams = false;
+export const generateStaticParams = () => projects.map((p) => ({ slug: p.slug }));
 
-export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.slug }));
+export function generateMetadata({ params }: Props) {
+  const p = projects.find((x) => x.slug === params.slug);
+  return p ? pageMetadata({ title: p.title, description: p.line, path: `/work/${p.slug}`, image: `/media/${p.image}.webp` }) : {};
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-  const project = projects.find((p) => p.slug === params.slug);
-  if (!project) return {};
-  return pageMetadata({ title: `${project.title} Case Study`, description: project.text, path: `/work/${project.slug}`, image: project.image });
-}
-
-export default function CaseStudyPage({ params }: Props) {
-  const index = projects.findIndex((p) => p.slug === params.slug);
-  if (index === -1) notFound();
-  const project = projects[index];
-  const next = projects[(index + 1) % projects.length];
-
-  const words = project.title.split(" ");
-  const highlight = words.pop() ?? "";
-
-  const sections = [
-    { label: "Overview", text: project.overview },
-    { label: "The Challenge", text: project.challenge },
-    { label: "Our Solution", text: project.solution },
-    { label: "The Results", text: project.results },
+export default function ProjectPage({ params }: Props) {
+  const i = projects.findIndex((x) => x.slug === params.slug);
+  if (i < 0) notFound();
+  const p = projects[i];
+  const next = [1, 2].map((n) => projects[(i + n) % projects.length]);
+  const facts: [string, React.ReactNode][] = [
+    ["Field", p.field],
+    [WORK_LABEL === "peri" ? "Built by" : "Type", WORK_LABEL === "peri" ? workCredit.replace("Built by ", "") : workCredit],
+    ["Technology", p.tech.join(", ")],
+    [
+      "Services",
+      p.services.map((s, n) => {
+        const v = services.find((x) => x.slug === s)!;
+        return (
+          <span key={s}>
+            {n > 0 && ", "}
+            <Link href={`/services/${s}`} className="text-lime underline-offset-4 hover:underline">
+              {v.title}
+            </Link>
+          </span>
+        );
+      }),
+    ],
   ];
-
-  const meta = [
-    { label: "Client", value: project.client },
-    { label: "Category", value: project.filter },
-    { label: "Year", value: project.year },
-    { label: "Duration", value: project.duration },
-  ];
-
   return (
-    <PageShell>
-      <PageHero
-        eyebrow={project.category}
-        title={words.join(" ")}
-        highlight={highlight}
-        text={project.text}
-        image={project.image}
-        crumbs={[{ label: "Work", href: "/work" }, { label: project.title }]}
-      />
-
-      {/* cover + meta */}
-      <section className="relative pb-8">
+    <>
+      <section className="pt-[136px] sm:pt-[160px]">
         <div className="container-x">
-          <div className="relative h-[260px] rounded-[30px] border border-lime/30 sm:h-[420px] lg:h-[560px] overflow-hidden">
-            <Image src={project.image} alt={`${project.title} cover`} fill sizes="(min-width: 1292px) 1252px, calc(100vw - 40px)" className="object-cover" {...blurProps(project.image)} />
-          </div>
-          <Stagger as="dl" className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {meta.map((m) => (
-              <StaggerItem key={m.label} className="card rounded-[16px] px-5 py-4">
-                <dt className="text-[12px] uppercase tracking-wide text-lime">{m.label}</dt>
-                <dd className="mt-1 font-heading text-[15px] font-medium">{m.value}</dd>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
-      </section>
-
-      {/* story */}
-      <section className="relative overflow-hidden py-16 sm:py-24">
-        <div className="glow -left-40 top-1/3 h-[420px] w-[420px]" />
-        <div className="container-x relative space-y-14">
-          {sections.map((s, i) => (
-            <Reveal key={s.label} className="grid gap-4 border-t border-white/10 pt-10 lg:grid-cols-[320px_1fr] lg:gap-16">
-              <div>
-                <span className="font-heading text-[14px] font-semibold text-lime">{String(i + 1).padStart(2, "0")}</span>
-                <h2 className="mt-2 font-heading text-[26px] font-semibold uppercase sm:text-[30px]">{s.label}</h2>
+          <Reveal immediate duration={0.4}>
+            <Link href="/work" className="inline-flex min-h-[44px] items-center gap-2 font-medium text-lime underline-offset-4 hover:underline">
+              <ArrowLeft size={18} /> All projects
+            </Link>
+          </Reveal>
+          <TextReveal as="h1" immediate className="title-xl mt-4 max-w-[900px]">
+            {p.title}
+          </TextReveal>
+          <Reveal immediate delay={0.15}>
+            <p className="lead mt-6 max-w-[620px]">{p.line}</p>
+          </Reveal>
+          <Reveal immediate delay={0.25} className="mt-12">
+            <figure>
+              <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] border border-line sm:aspect-[2/1]">
+                <Image src={`/media/${p.image}.webp`} alt={`Illustration of a ${p.title.toLowerCase()}`} fill priority sizes="(min-width: 1320px) 1256px, 100vw" className="object-cover" />
               </div>
-              <p className="text-[17px] leading-8 text-body sm:text-[18px]">{s.text}</p>
-            </Reveal>
-          ))}
+              <figcaption className="mt-4 text-[15px] text-quiet">An illustration of this kind of product, not a picture of the finished screens.</figcaption>
+            </figure>
+          </Reveal>
         </div>
       </section>
 
-      {/* results stats */}
-      <section className="relative overflow-hidden py-12 sm:py-16">
-        <Stagger className="container-x grid gap-6 sm:grid-cols-3">
-          {project.resultStats.map((s) => (
-            <StaggerItem key={s.label} className="card flex flex-col items-center px-6 py-10 text-center">
-              <span className="font-heading text-[44px] font-bold leading-none text-lime sm:text-[52px]">
-                <Counter value={s.value} />
-              </span>
-              <span className="mt-3 text-[14px] text-body">{s.label}</span>
-            </StaggerItem>
-          ))}
-        </Stagger>
-      </section>
-
-      {/* gallery */}
-      <section className="relative py-16 sm:py-24">
+      <section className="py-16 sm:py-24">
         <div className="container-x">
-          <h2 className="font-heading text-[26px] font-semibold uppercase sm:text-[30px]">
-            Project <span className="text-lime">gallery</span>
-          </h2>
-          <Stagger className="mt-10 grid gap-6 sm:grid-cols-2">
-            {project.gallery.map((src, i) => (
-              <StaggerItem key={src} className="relative h-[240px] rounded-[24px] border border-lime/20 sm:h-[320px] overflow-hidden">
-                <Image src={src} alt={`${project.title} screen ${i + 1}`} fill sizes="(min-width: 1292px) 614px, (min-width: 640px) calc(50vw - 44px), calc(100vw - 40px)" className="object-cover" {...blurProps(src)} />
-              </StaggerItem>
+          <dl className="grid gap-x-10 border-t border-line sm:grid-cols-2 lg:grid-cols-4">
+            {facts.map(([k, v]) => (
+              <div key={k} className="border-b border-line py-6">
+                <dt className="text-[15px] text-quiet">{k}</dt>
+                <dd className="mt-1.5 font-medium leading-7">{v}</dd>
+              </div>
             ))}
-          </Stagger>
-
-          <div className="mt-12 flex flex-wrap gap-2">
-            {project.tags.map((t) => (
-              <span key={t} className="rounded-md border border-white/10 bg-white/5 px-3.5 py-2 text-[12px] text-white/80">
-                {t}
-              </span>
-            ))}
+          </dl>
+          <div className="mt-16 grid gap-6 lg:mt-24 lg:grid-cols-[1fr_1.45fr] lg:gap-20">
+            <TextReveal className="title-lg">The problem</TextReveal>
+            <Reveal>
+              <p className="text-[20px] leading-[1.65] text-white/85 sm:text-[23px]">{p.problem}</p>
+            </Reveal>
+          </div>
+          <div className="mt-16 grid gap-6 lg:mt-24 lg:grid-cols-[1fr_1.45fr] lg:gap-20">
+            <TextReveal className="title-lg">{WORK_LABEL === "peri" ? "What was built" : "What it includes"}</TextReveal>
+            <Stagger as="dl" className="border-t border-line">
+              {p.built.map((b) => (
+                <div key={b.title} className="grid gap-1 border-b border-line py-5 sm:grid-cols-2 sm:gap-6">
+                  <dt className="title-sm">{b.title}</dt>
+                  <dd className="leading-7 text-body">{b.text}</dd>
+                </div>
+              ))}
+            </Stagger>
           </div>
         </div>
       </section>
 
-      {/* next project */}
-      <section className="relative pb-24">
+      <section className="pb-16 sm:pb-24">
         <div className="container-x">
-          <Link
-            href={`/work/${next.slug}`}
-            className="card group flex flex-col gap-6 overflow-hidden p-8 transition hover:border-lime/60 sm:flex-row sm:items-center sm:justify-between sm:p-10"
-          >
-            <div>
-              <p className="eyebrow">Next Project</p>
-              <p className="mt-3 font-heading text-[26px] font-semibold uppercase sm:text-[34px]">{next.title}</p>
-              <p className="mt-1 text-[14px] text-body">{next.category}</p>
-            </div>
-            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-lime text-ink transition group-hover:translate-x-1 group-hover:shadow-lime">
-              <ArrowRight size={28} />
-            </span>
-          </Link>
+          <TextReveal className="title-lg">More projects</TextReveal>
+          <div className="mt-10 grid gap-x-8 gap-y-14 md:grid-cols-2">
+            {next.map((n) => (
+              <WorkCard key={n.slug} project={n} />
+            ))}
+          </div>
         </div>
       </section>
-
-      <CTA />
-    </PageShell>
+      <CTA title="Planning something like this?" />
+    </>
   );
 }
