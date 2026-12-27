@@ -111,6 +111,13 @@ p {
 .film > video.film-media[data-on] {
   opacity: 1;
 }
+/* the still leaves once the film is running, or it would show through the soft edges */
+.film > img.film-media {
+  transition: opacity 200ms linear 400ms;
+}
+.film:has(> video[data-on]) > img.film-media {
+  opacity: 0;
+}
 /* the films sit on the page color; this melts the last few pixels so no edge can show */
 .film-melt > .film-media {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 88%, transparent);
